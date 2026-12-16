@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +10,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     
+    <!-- Theme Initialization (Default to Dark Mode) -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('task_tracker_theme');
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
@@ -18,6 +30,7 @@
     
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -39,36 +52,44 @@
         };
     </script>
     <style>
+        html.dark { color-scheme: dark; }
+        html:not(.dark) { color-scheme: light; }
         body { font-family: 'Roboto', sans-serif; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        html.dark ::-webkit-scrollbar-track { background: #0f172a; }
+        html.dark ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        html.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
         .modal-fade { transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out; }
-        .task-card-draggable { cursor: grab; user-select: none; -webkit-user-drag: element; touch-action: pan-y; }
-        .task-card-draggable:active { cursor: grabbing; }
-        .task-card-draggable.is-dragging { opacity: 0.35; transform: scale(0.97); border: 1px dashed #1B3664; }
+        .task-card-draggable { cursor: default; user-select: none; touch-action: pan-y; }
+        .task-card-draggable.is-dragging { opacity: 0.35; transform: scale(0.97); border: 1px dashed #c7ac81; }
         .drop-column-active { background-color: #f8fafc !important; border-color: #c7ac81 !important; border-style: dashed !important; box-shadow: 0 0 0 2px rgba(199, 172, 129, 0.2); }
+        html.dark .drop-column-active { background-color: rgba(30, 41, 59, 0.65) !important; border-color: #c7ac81 !important; border-style: dashed !important; box-shadow: 0 0 0 2px rgba(199, 172, 129, 0.25); }
         .drop-indicator-top { position: relative; }
-        .drop-indicator-top::before { content: ''; position: absolute; top: -6px; left: 0; right: 0; height: 3px; background-color: #1B3664; border-radius: 9999px; z-index: 20; }
+        .drop-indicator-top::before { content: ''; position: absolute; top: -8px; left: 0; right: 0; height: 3px; background-color: #1B3664; border-radius: 9999px; z-index: 20; pointer-events: none; }
+        html.dark .drop-indicator-top::before { background-color: #c7ac81; }
         .drop-indicator-bottom { position: relative; }
-        .drop-indicator-bottom::after { content: ''; position: absolute; bottom: -6px; left: 0; right: 0; height: 3px; background-color: #1B3664; border-radius: 9999px; z-index: 20; }
+        .drop-indicator-bottom::after { content: ''; position: absolute; bottom: -8px; left: 0; right: 0; height: 3px; background-color: #1B3664; border-radius: 9999px; z-index: 20; pointer-events: none; }
+        html.dark .drop-indicator-bottom::after { background-color: #c7ac81; }
         
         /* Spinner animation */
         .spinner { border: 3px solid rgba(199, 172, 129, 0.3); border-top-color: #c7ac81; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col transition-colors duration-200">
 
     <!-- Global Loading Screen -->
-    <div id="global-loader" class="fixed inset-0 z-[100] bg-brand flex flex-col items-center justify-center transition-opacity duration-300">
+    <div id="global-loader" class="fixed inset-0 z-[100] bg-brand dark:bg-slate-950 flex flex-col items-center justify-center transition-opacity duration-300">
         <div class="spinner mb-4"></div>
         <h2 class="text-accent font-medium tracking-widest uppercase text-sm">Authenticating...</h2>
     </div>
 
     <!-- Full Screen Auth UI (Google SSO Only) -->
-    <div id="auth-screen" class="hidden fixed inset-0 z-50 flex flex-col md:flex-row bg-white">
+    <div id="auth-screen" class="hidden fixed inset-0 z-50 flex flex-col md:flex-row bg-white dark:bg-slate-900">
         <!-- Logo Side (White Background) -->
         <div class="hidden md:flex md:w-1/2 bg-white flex-col justify-center items-center p-12 text-center relative overflow-hidden border-r border-slate-200">
             <div class="relative z-10 flex flex-col items-center">
@@ -77,7 +98,7 @@
         </div>
         
         <!-- Form Side (Brand Dark Blue Background) -->
-        <div class="w-full md:w-1/2 flex flex-col justify-center px-8 sm:px-16 lg:px-24 bg-brand relative">
+        <div class="w-full md:w-1/2 flex flex-col justify-center px-8 sm:px-16 lg:px-24 bg-brand dark:bg-slate-950 relative min-h-screen md:min-h-0">
             <div class="max-w-md w-full mx-auto text-center">
                 <!-- Mobile Logo -->
                 <div class="md:hidden flex justify-center mb-8 bg-white p-6 rounded-2xl shadow-lg">
@@ -104,24 +125,35 @@
     <div id="app-shell" class="hidden flex-col min-h-screen">
         
         <!-- Header with Custom Logo -->
-        <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shadow-sm transition-colors duration-200">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
                 <div class="flex items-center">
-                    <img src="https://uvfwmgkqbzujagkpahbd.supabase.co/storage/v1/object/public/Task%20Tracker%20image%20hosting/Task%20Tracker%20(1).svg" alt="Task Tracker Logo" class="h-14 w-auto">
-                </div>
-                <div class="flex items-center gap-3">
-                    <nav class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
-                        <button type="button" id="tab-btn-board" onclick="switchPage('board')" class="px-4 py-1.5 text-xs font-bold rounded-md transition shadow-sm bg-white text-brand">To Do</button>
-                        <button type="button" id="tab-btn-done" onclick="switchPage('done')" class="px-4 py-1.5 text-xs font-bold rounded-md transition text-slate-500 hover:text-brand">Done</button>
-                    </nav>
-                    <div class="hidden sm:flex items-center gap-2">
-                        <span id="active-total-counter" class="text-xs font-bold px-3 py-1 rounded-full bg-brand/5 text-brand border border-brand/10">0 Active</span>
-                        <span id="done-total-counter" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">0 Done</span>
+                    <div class="dark:bg-white dark:px-3 dark:py-1 dark:rounded-xl transition-all">
+                        <img src="https://uvfwmgkqbzujagkpahbd.supabase.co/storage/v1/object/public/Task%20Tracker%20image%20hosting/Task%20Tracker%20(1).svg" alt="Task Tracker Logo" class="h-12 sm:h-14 w-auto">
                     </div>
+                </div>
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <nav class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                        <button type="button" id="tab-btn-board" onclick="switchPage('board')" class="px-4 py-1.5 text-xs font-bold rounded-md transition shadow-sm bg-white dark:bg-slate-700 text-brand dark:text-white">To Do</button>
+                        <button type="button" id="tab-btn-done" onclick="switchPage('done')" class="px-4 py-1.5 text-xs font-bold rounded-md transition text-slate-500 dark:text-slate-400 hover:text-brand dark:hover:text-white">Done</button>
+                    </nav>
+
+                    <!-- Dark / Light Mode Switcher -->
+                    <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-brand dark:text-accent border border-slate-200 dark:border-slate-700 transition" title="Toggle Dark/Light Mode" aria-label="Toggle Dark/Light Mode">
+                        <!-- Sun Icon (shown in dark mode) -->
+                        <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m8.66-11.66l-.71.71M4.05 19.95l-.71.71M21 12h-1M4 12H3m16.66 7.66l-.71-.71M4.05 4.05l-.71-.71M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                        <!-- Moon Icon (shown in light mode) -->
+                        <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+
                     <!-- User Profile & Sign Out -->
-                    <div id="user-profile" class="flex items-center gap-3 pl-3 border-l border-slate-200 ml-1">
-                        <span id="user-email" class="text-xs font-medium text-slate-500 hidden md:inline"></span>
-                        <button onclick="handleSignOut()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-brand transition border border-slate-200">Sign Out</button>
+                    <div id="user-profile" class="flex items-center gap-3 pl-2.5 sm:pl-3 border-l border-slate-200 dark:border-slate-700">
+                        <span id="user-email" class="text-xs font-medium text-slate-500 dark:text-slate-400 hidden md:inline"></span>
+                        <button onclick="handleSignOut()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-brand dark:text-slate-200 transition border border-slate-200 dark:border-slate-700">Sign Out</button>
                     </div>
                 </div>
             </div>
@@ -129,32 +161,66 @@
 
         <!-- Page View: Active Board -->
         <main id="page-board" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-            <section class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200">
-                <div class="text-xs font-bold uppercase tracking-wider text-accent mb-3">Add New Task</div>
+            <section class="bg-white dark:bg-slate-900 rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 transition-colors duration-200">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="text-xs font-bold uppercase tracking-wider text-accent">Add New Task</div>
+                    <button type="button" id="toggle-new-task-details-btn" onclick="toggleNewTaskDetails()" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand dark:text-slate-300 hover:text-accent dark:hover:text-accent transition">
+                        <span id="toggle-new-task-details-label">More Fields</span>
+                        <svg id="toggle-new-task-details-chevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                </div>
                 <div class="flex flex-col sm:flex-row gap-3">
                     <div class="flex-1">
-                        <input type="text" id="new-task-title" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand placeholder-slate-400" placeholder="What do you need to accomplish?">
+                        <input type="text" id="new-task-title" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-brand dark:focus:ring-accent focus:border-brand dark:focus:border-accent placeholder-slate-400 dark:placeholder-slate-500" placeholder="What do you need to accomplish?">
                     </div>
                     <div class="w-full sm:w-48">
-                        <select id="new-task-category" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand bg-white font-medium text-brand">
+                        <select id="new-task-category" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand dark:focus:ring-accent focus:border-brand dark:focus:border-accent bg-white dark:bg-slate-800 font-medium text-brand dark:text-slate-100">
                             <option value="Top Priorities">Top Priorities</option>
                             <option value="To Do" selected>To Do</option>
                             <option value="On Hold">On Hold</option>
                         </select>
                     </div>
-                    <button onclick="addTask()" class="px-6 py-2.5 bg-brand hover:bg-brand-light text-white text-sm font-bold rounded-lg shadow-md transition duration-200 uppercase tracking-wide">Create</button>
+                    <button onclick="addTask()" class="px-6 py-2.5 bg-brand hover:bg-brand-light dark:bg-accent dark:hover:bg-accent-hover text-white dark:text-slate-950 text-sm font-bold rounded-lg shadow-md transition duration-200 uppercase tracking-wide">Create</button>
+                </div>
+
+                <!-- Expandable Additional Fields Menu -->
+                <div id="new-task-extra-fields" class="hidden mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-xs font-bold text-brand dark:text-slate-300 uppercase tracking-wider">Due Date</label>
+                                <button type="button" onclick="document.getElementById('new-task-due-date').value = ''" class="text-[10px] text-slate-400 hover:text-brand dark:hover:text-accent font-bold tracking-wide">CLEAR DATE</button>
+                            </div>
+                            <input type="date" id="new-task-due-date" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-brand dark:focus:ring-accent">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-brand dark:text-slate-300 uppercase tracking-wider mb-1.5">Relevant People & Emails</label>
+                            <input type="text" id="new-task-emails" placeholder="John Doe (john@example.com)" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-brand dark:focus:ring-accent placeholder-slate-400 dark:placeholder-slate-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-brand dark:text-slate-300 uppercase tracking-wider mb-1.5">Relevant Links <span class="text-[10px] font-normal text-slate-400 normal-case">(Type or paste a URL and press Enter)</span></label>
+                        <div id="new-task-links-list" class="flex flex-wrap gap-2 mb-2 empty:hidden"></div>
+                        <input type="text" id="new-task-link-input" placeholder="https://docs.google.com/... (press Enter to add)" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-brand dark:focus:ring-accent placeholder-slate-400 dark:placeholder-slate-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-brand dark:text-slate-300 uppercase tracking-wider mb-1.5">Notes & Details</label>
+                        <textarea id="new-task-notes" rows="2" placeholder="Add context, specifications..." class="w-full px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-brand dark:focus:ring-accent placeholder-slate-400 dark:placeholder-slate-500 leading-relaxed"></textarea>
+                    </div>
                 </div>
             </section>
 
-            <section class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+            <section class="bg-white dark:bg-slate-900 rounded-xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 transition-colors duration-200">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div class="relative flex-1">
-                        <input type="text" id="search-input" class="w-full pl-3.5 pr-14 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand placeholder-slate-400" placeholder="Search tasks by title, contact, link, or note..." oninput="renderTasks()">
-                        <button id="clear-search-btn" onclick="clearSearch('search-input')" class="hidden absolute inset-y-0 right-0 pr-4 flex items-center text-xs font-bold text-slate-400 hover:text-brand transition">CLEAR</button>
+                        <input type="text" id="search-input" class="w-full pl-3.5 pr-14 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-brand dark:focus:ring-accent focus:border-brand dark:focus:border-accent placeholder-slate-400 dark:placeholder-slate-500" placeholder="Search tasks by title, contact, link, or note..." oninput="renderTasks()">
+                        <button id="clear-search-btn" onclick="clearSearch('search-input')" class="hidden absolute inset-y-0 right-0 pr-4 flex items-center text-xs font-bold text-slate-400 hover:text-brand dark:hover:text-accent transition">CLEAR</button>
                     </div>
-                    <div class="flex items-center gap-4 text-sm text-brand font-medium self-end md:self-auto bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+                    <div class="flex items-center gap-4 text-sm text-brand dark:text-slate-200 font-medium self-end md:self-auto bg-slate-50 dark:bg-slate-800 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700">
                         <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                            <input type="checkbox" id="search-done-toggle" class="rounded border-slate-300 text-brand focus:ring-brand h-4 w-4 transition" onchange="renderTasks()">
+                            <input type="checkbox" id="search-done-toggle" class="rounded border-slate-300 dark:border-slate-600 text-brand focus:ring-brand h-4 w-4 transition" onchange="renderTasks()">
                             <span class="text-xs">Include completed in search</span>
                         </label>
                     </div>
@@ -165,19 +231,21 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
                 
                 <!-- Top Priorities -->
-                <div id="column-box-Top Priorities" data-drop-category="Top Priorities" class="category-drop-zone bg-white border border-slate-200 rounded-xl p-4 flex flex-col min-h-[400px] shadow-sm transition-all duration-150 relative">
-                    <div class="pb-3 border-b border-slate-100 mb-3">
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="flex items-center gap-2">
-                                <span class="w-3 h-3 rounded-sm bg-brand"></span>
-                                <h2 class="font-bold text-brand uppercase tracking-wide text-xs">Top Priorities</h2>
+                <div id="column-box-Top Priorities" data-drop-category="Top Priorities" class="category-drop-zone bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col min-h-[400px] shadow-sm transition-all duration-150 relative">
+                    <div class="pb-3 border-b border-slate-100 dark:border-slate-800 mb-3">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-3 h-3 rounded-sm bg-brand dark:bg-blue-400 shrink-0"></span>
+                                <h2 class="font-bold text-brand dark:text-slate-100 uppercase tracking-wide text-xs truncate">Top Priorities</h2>
                             </div>
-                            <div class="flex items-center gap-1">
-                                <!-- Sort Button -->
-                                <button id="sort-btn-Top Priorities" onclick="toggleSort('Top Priorities')" class="p-1.5 rounded-md text-slate-400 hover:text-accent hover:bg-slate-50 transition border border-transparent flex items-center gap-1" title="Sort by Due Date">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"></path></svg>
-                                </button>
-                                <span id="count-top" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">0</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <select id="sort-select-Top Priorities" onchange="changeColumnSort('Top Priorities', this.value)" class="text-[11px] font-bold px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-brand dark:focus:ring-accent" title="Sort Top Priorities">
+                                    <option value="manual">Sort: Manual</option>
+                                    <option value="az">Sort: A → Z</option>
+                                    <option value="za">Sort: Z → A</option>
+                                    <option value="due">Sort: Due Date</option>
+                                </select>
+                                <span id="count-top" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
                             </div>
                         </div>
                     </div>
@@ -185,18 +253,21 @@
                 </div>
 
                 <!-- To Do -->
-                <div id="column-box-To Do" data-drop-category="To Do" class="category-drop-zone bg-white border border-slate-200 rounded-xl p-4 flex flex-col min-h-[400px] shadow-sm transition-all duration-150 relative">
-                    <div class="pb-3 border-b border-slate-100 mb-3">
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="flex items-center gap-2">
-                                <span class="w-3 h-3 rounded-sm bg-brand-light"></span>
-                                <h2 class="font-bold text-brand uppercase tracking-wide text-xs">To Do</h2>
+                <div id="column-box-To Do" data-drop-category="To Do" class="category-drop-zone bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col min-h-[400px] shadow-sm transition-all duration-150 relative">
+                    <div class="pb-3 border-b border-slate-100 dark:border-slate-800 mb-3">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-3 h-3 rounded-sm bg-brand-light dark:bg-sky-400 shrink-0"></span>
+                                <h2 class="font-bold text-brand dark:text-slate-100 uppercase tracking-wide text-xs truncate">To Do</h2>
                             </div>
-                            <div class="flex items-center gap-1">
-                                <button id="sort-btn-To Do" onclick="toggleSort('To Do')" class="p-1.5 rounded-md text-slate-400 hover:text-accent hover:bg-slate-50 transition border border-transparent flex items-center gap-1" title="Sort by Due Date">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"></path></svg>
-                                </button>
-                                <span id="count-todo" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">0</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <select id="sort-select-To Do" onchange="changeColumnSort('To Do', this.value)" class="text-[11px] font-bold px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-brand dark:focus:ring-accent" title="Sort To Do">
+                                    <option value="manual">Sort: Manual</option>
+                                    <option value="az">Sort: A → Z</option>
+                                    <option value="za">Sort: Z → A</option>
+                                    <option value="due">Sort: Due Date</option>
+                                </select>
+                                <span id="count-todo" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
                             </div>
                         </div>
                     </div>
@@ -204,18 +275,21 @@
                 </div>
 
                 <!-- On Hold -->
-                <div id="column-box-On Hold" data-drop-category="On Hold" class="category-drop-zone bg-white border border-slate-200 rounded-xl p-4 flex flex-col min-h-[400px] shadow-sm transition-all duration-150 relative">
-                    <div class="pb-3 border-b border-slate-100 mb-3">
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="flex items-center gap-2">
-                                <span class="w-3 h-3 rounded-sm bg-accent"></span>
-                                <h2 class="font-bold text-brand uppercase tracking-wide text-xs">On Hold</h2>
+                <div id="column-box-On Hold" data-drop-category="On Hold" class="category-drop-zone bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col min-h-[400px] shadow-sm transition-all duration-150 relative">
+                    <div class="pb-3 border-b border-slate-100 dark:border-slate-800 mb-3">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-3 h-3 rounded-sm bg-accent shrink-0"></span>
+                                <h2 class="font-bold text-brand dark:text-slate-100 uppercase tracking-wide text-xs truncate">On Hold</h2>
                             </div>
-                            <div class="flex items-center gap-1">
-                                <button id="sort-btn-On Hold" onclick="toggleSort('On Hold')" class="p-1.5 rounded-md text-slate-400 hover:text-accent hover:bg-slate-50 transition border border-transparent flex items-center gap-1" title="Sort by Due Date">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"></path></svg>
-                                </button>
-                                <span id="count-hold" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">0</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <select id="sort-select-On Hold" onchange="changeColumnSort('On Hold', this.value)" class="text-[11px] font-bold px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-brand dark:focus:ring-accent" title="Sort On Hold">
+                                    <option value="manual">Sort: Manual</option>
+                                    <option value="az">Sort: A → Z</option>
+                                    <option value="za">Sort: Z → A</option>
+                                    <option value="due">Sort: Due Date</option>
+                                </select>
+                                <span id="count-hold" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
                             </div>
                         </div>
                     </div>
@@ -226,98 +300,99 @@
 
         <!-- Page View: Dedicated Marked as Done View -->
         <main id="page-done" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-            <section class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <section class="bg-white dark:bg-slate-900 rounded-xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors duration-200">
                 <div>
                     <div class="flex items-center gap-2 mb-1">
                         <span class="w-3 h-3 rounded-sm bg-emerald-500"></span>
-                        <h2 class="text-lg font-bold text-brand">Completed Tasks</h2>
-                        <span id="page-count-done-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">0 Items</span>
+                        <h2 class="text-lg font-bold text-brand dark:text-slate-100">Completed Tasks</h2>
+                        <span id="page-count-done-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">0 Items</span>
                     </div>
-                    <p class="text-xs text-slate-500 font-medium">Review, search, restore, or delete finished work.</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Review, search, restore, or delete finished work.</p>
                 </div>
                 <div class="relative w-full md:w-80">
-                    <input type="text" id="search-done-input" class="w-full pl-3.5 pr-14 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 placeholder-slate-400" placeholder="Search completed tasks..." oninput="renderTasks()">
-                    <button id="clear-done-search-btn" onclick="clearSearch('search-done-input')" class="hidden absolute inset-y-0 right-0 pr-4 flex items-center text-xs font-bold text-slate-400 hover:text-emerald-600 transition">CLEAR</button>
+                    <input type="text" id="search-done-input" class="w-full pl-3.5 pr-14 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 placeholder-slate-400 dark:placeholder-slate-500" placeholder="Search completed tasks..." oninput="renderTasks()">
+                    <button id="clear-done-search-btn" onclick="clearSearch('search-done-input')" class="hidden absolute inset-y-0 right-0 pr-4 flex items-center text-xs font-bold text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition">CLEAR</button>
                 </div>
             </section>
 
-            <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm min-h-[400px]">
+            <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm min-h-[400px] transition-colors duration-200">
                 <div id="done-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-                <div id="done-empty-state" class="hidden py-24 text-center text-sm font-medium text-slate-400">No tasks marked as done yet.</div>
+                <div id="done-empty-state" class="hidden py-24 text-center text-sm font-medium text-slate-400 dark:text-slate-500">No tasks marked as done yet.</div>
             </section>
         </main>
     </div>
 
     <!-- Task Details Modal -->
-    <div id="task-modal" class="modal-fade fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200">
-        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-white">
+    <div id="task-modal" class="modal-fade fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900">
                 <div class="flex items-center gap-3">
-                    <span class="text-xs font-bold tracking-widest uppercase text-brand">Task Details</span>
+                    <span class="text-xs font-bold tracking-widest uppercase text-brand dark:text-accent">Task Details</span>
                     <span id="modal-status-badge" class="text-xs px-2.5 py-0.5 rounded font-bold uppercase tracking-wide"></span>
                 </div>
-                <button onclick="closeModal()" class="text-xs font-bold text-slate-400 hover:text-brand p-1 transition" title="Close dialog">CLOSE</button>
+                <button onclick="closeModal()" class="text-xs font-bold text-slate-400 hover:text-brand dark:hover:text-white p-1 transition" title="Close dialog">CLOSE</button>
             </div>
-            <div class="p-6 space-y-5 overflow-y-auto bg-slate-50/50">
+            <div class="p-6 space-y-5 overflow-y-auto bg-slate-50/50 dark:bg-slate-950/50">
                 <input type="hidden" id="modal-task-id">
                 <div>
-                    <label class="block text-xs font-bold text-brand uppercase tracking-wider mb-1.5">Task Title</label>
-                    <input type="text" id="modal-title" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-brand outline-none shadow-sm bg-white font-medium text-slate-800">
+                    <label class="block text-xs font-bold text-brand dark:text-slate-300 uppercase tracking-wider mb-1.5">Task Title</label>
+                    <input type="text" id="modal-title" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-brand dark:focus:ring-accent outline-none shadow-sm bg-white dark:bg-slate-800 font-medium text-slate-800 dark:text-slate-100">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                        <label class="block text-xs font-bold text-brand uppercase tracking-wider mb-1.5">Category</label>
-                        <select id="modal-category" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-brand bg-white outline-none shadow-sm font-medium text-slate-800">
+                        <label class="block text-xs font-bold text-brand dark:text-slate-300 uppercase tracking-wider mb-1.5">Category</label>
+                        <select id="modal-category" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-brand dark:focus:ring-accent bg-white dark:bg-slate-800 outline-none shadow-sm font-medium text-slate-800 dark:text-slate-100">
                             <option value="Top Priorities">Top Priorities</option>
                             <option value="To Do">To Do</option>
                             <option value="On Hold">On Hold</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-brand uppercase tracking-wider mb-1.5">Status</label>
+                        <label class="block text-xs font-bold text-brand dark:text-slate-300 uppercase tracking-wider mb-1.5">Status</label>
                         <button type="button" id="modal-toggle-done-btn" onclick="toggleDoneFromModal()" class="w-full px-4 py-2.5 rounded-lg border text-sm font-bold transition text-center shadow-sm uppercase tracking-wide"></button>
                     </div>
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
-                        <label class="block text-xs font-bold text-brand uppercase tracking-wider">Due Date</label>
-                        <button type="button" onclick="clearDueDateModal()" class="text-[10px] text-slate-400 hover:text-brand font-bold tracking-wide">CLEAR DATE</button>
+                        <label class="block text-xs font-bold text-brand dark:text-slate-300 uppercase tracking-wider">Due Date</label>
+                        <button type="button" onclick="clearDueDateModal()" class="text-[10px] text-slate-400 hover:text-brand dark:hover:text-accent font-bold tracking-wide">CLEAR DATE</button>
                     </div>
-                    <input type="date" id="modal-due-date" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-brand outline-none bg-white shadow-sm font-medium text-slate-800">
+                    <input type="date" id="modal-due-date" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-brand dark:focus:ring-accent outline-none bg-white dark:bg-slate-800 shadow-sm font-medium text-slate-800 dark:text-slate-100">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-brand uppercase tracking-wider mb-1.5">Relevant People & Emails</label>
-                    <input type="text" id="modal-emails" placeholder="John Doe (john@example.com)" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-brand outline-none shadow-sm bg-white">
+                    <label class="block text-xs font-bold text-brand dark:text-slate-300 uppercase tracking-wider mb-1.5">Relevant People & Emails</label>
+                    <input type="text" id="modal-emails" placeholder="John Doe (john@example.com)" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-brand dark:focus:ring-accent outline-none shadow-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-brand uppercase tracking-wider mb-1.5">Relevant Links</label>
-                    <textarea id="modal-links" rows="2" placeholder="https://docs.google.com/..." class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-brand outline-none shadow-sm bg-white leading-relaxed"></textarea>
+                    <label class="block text-xs font-bold text-brand dark:text-slate-300 uppercase tracking-wider mb-1.5">Relevant Links <span class="text-[10px] font-normal text-slate-400 normal-case">(Type or paste a URL and press Enter)</span></label>
+                    <div id="modal-links-list" class="flex flex-wrap gap-2 mb-2 empty:hidden"></div>
+                    <input type="text" id="modal-link-input" placeholder="https://docs.google.com/... (press Enter to add)" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-brand dark:focus:ring-accent outline-none shadow-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-brand uppercase tracking-wider mb-1.5">Notes & Details</label>
-                    <textarea id="modal-notes" rows="3" placeholder="Add context, specifications..." class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-brand outline-none shadow-sm bg-white leading-relaxed"></textarea>
+                    <label class="block text-xs font-bold text-brand dark:text-slate-300 uppercase tracking-wider mb-1.5">Notes & Details</label>
+                    <textarea id="modal-notes" rows="3" placeholder="Add context, specifications..." class="w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-brand dark:focus:ring-accent outline-none shadow-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 leading-relaxed"></textarea>
                 </div>
             </div>
-            <div class="px-6 py-4 bg-white border-t border-slate-100 flex items-center justify-between">
-                <button type="button" onclick="deleteTaskFromModal()" class="px-4 py-2 text-xs font-bold text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition">Delete Task</button>
+            <div class="px-6 py-4 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <button type="button" onclick="deleteTaskFromModal()" class="px-4 py-2 text-xs font-bold text-rose-500 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg transition">Delete Task</button>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="closeModal()" class="px-4 py-2.5 text-xs font-bold text-slate-500 hover:bg-slate-100 rounded-lg transition uppercase tracking-wide">Cancel</button>
-                    <button type="button" onclick="saveModalChanges()" class="px-6 py-2.5 text-xs font-bold bg-brand hover:bg-brand-light text-white rounded-lg transition shadow-md uppercase tracking-wide">Save Changes</button>
+                    <button type="button" onclick="closeModal()" class="px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition uppercase tracking-wide">Cancel</button>
+                    <button type="button" onclick="saveModalChanges()" class="px-6 py-2.5 text-xs font-bold bg-brand hover:bg-brand-light dark:bg-accent dark:hover:bg-accent-hover text-white dark:text-slate-950 rounded-lg transition shadow-md uppercase tracking-wide">Save Changes</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Delete Confirmation Modal -->
-    <div id="confirm-delete-modal" class="modal-fade fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200">
-        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col p-6">
+    <div id="confirm-delete-modal" class="modal-fade fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col p-6">
             <div class="flex items-center gap-3 mb-4">
-                <div class="px-2.5 py-1 rounded bg-rose-100 text-rose-700 text-xs font-bold uppercase tracking-wider">CONFIRM</div>
-                <h3 class="text-lg font-bold text-brand leading-tight">Delete Task?</h3>
+                <div class="px-2.5 py-1 rounded bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-bold uppercase tracking-wider">CONFIRM</div>
+                <h3 class="text-lg font-bold text-brand dark:text-slate-100 leading-tight">Delete Task?</h3>
             </div>
-            <p class="text-sm text-slate-600 mb-6 font-medium">Are you sure you want to permanently remove <span id="confirm-delete-task-title" class="font-bold text-brand break-words"></span>? This action cannot be undone.</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mb-6 font-medium">Are you sure you want to permanently remove <span id="confirm-delete-task-title" class="font-bold text-brand dark:text-accent break-words"></span>? This action cannot be undone.</p>
             <div class="flex items-center justify-end gap-3">
-                <button type="button" onclick="closeConfirmDeleteModal()" class="px-4 py-2.5 text-xs font-bold text-slate-500 hover:bg-slate-100 rounded-lg transition uppercase tracking-wide">Cancel</button>
+                <button type="button" onclick="closeConfirmDeleteModal()" class="px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition uppercase tracking-wide">Cancel</button>
                 <button type="button" onclick="executeConfirmedDelete()" class="px-5 py-2.5 text-xs font-bold bg-rose-500 hover:bg-rose-600 text-white rounded-lg transition shadow-md uppercase tracking-wide">Yes, Delete</button>
             </div>
         </div>
@@ -336,25 +411,164 @@
         // 2. STATE VARIABLES
         // ==========================================
         let tasks = [];
+        let taskOrder = [];
         let currentPage = 'board';
         let draggedTaskId = null;
         let isDraggingTask = false;
         let pendingDeleteTaskId = null;
         let currentUser = null;
 
-        // Sorting state (false = default order, true = sort by due date)
-        let columnSortState = { "Top Priorities": false, "To Do": false, "On Hold": false };
+        // Clickable links arrays for Add New Task & Modal forms
+        let newTaskLinks = [];
+        let modalTaskLinks = [];
+
+        // Sorting state per category: 'manual' | 'az' | 'za' | 'due'
+        let columnSortState = {
+            "Top Priorities": "manual",
+            "To Do": "manual",
+            "On Hold": "manual"
+        };
+
+        // ==========================================
+        // 2B. THEME & EXPANDABLE FORM HELPERS
+        // ==========================================
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('task_tracker_theme', isDark ? 'dark' : 'light');
+        }
+
+        function toggleNewTaskDetails() {
+            const panel = document.getElementById('new-task-extra-fields');
+            const chevron = document.getElementById('toggle-new-task-details-chevron');
+            const label = document.getElementById('toggle-new-task-details-label');
+            const isHidden = panel.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180', !isHidden);
+            label.innerText = isHidden ? 'More Fields' : 'Less Fields';
+        }
+
+        // ==========================================
+        // 2C. PERSISTENT ORDERING & LINK HELPERS
+        // ==========================================
+        function getOrderStorageKey() {
+            return `task_tracker_order_${currentUser ? currentUser.id : 'guest'}`;
+        }
+
+        function loadSavedOrder() {
+            try {
+                const raw = localStorage.getItem(getOrderStorageKey());
+                taskOrder = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(taskOrder)) taskOrder = [];
+            } catch (e) {
+                taskOrder = [];
+            }
+        }
+
+        function saveTaskOrder() {
+            try {
+                localStorage.setItem(getOrderStorageKey(), JSON.stringify(taskOrder));
+            } catch (e) {
+                console.warn('Could not persist task order:', e);
+            }
+        }
+
+        function syncTaskOrderWithTasks() {
+            loadSavedOrder();
+            const existingSet = new Set(taskOrder.map(id => String(id)));
+            const newIds = [];
+            tasks.forEach(t => {
+                if (!existingSet.has(String(t.id))) {
+                    newIds.push(t.id);
+                }
+            });
+            const activeIds = new Set(tasks.map(t => String(t.id)));
+            taskOrder = [...newIds, ...taskOrder.filter(id => activeIds.has(String(id)))];
+            saveTaskOrder();
+        }
+
+        function normalizeUrl(raw) {
+            const trimmed = (raw || '').trim();
+            if (!trimmed) return '';
+            if (/^(https?:\/\/|mailto:|tel:)/i.test(trimmed)) return trimmed;
+            return 'https://' + trimmed;
+        }
+
+        function formatLinkLabel(raw) {
+            const trimmed = (raw || '').trim();
+            if (!trimmed) return '';
+            try {
+                const url = new URL(normalizeUrl(trimmed));
+                const path = url.pathname && url.pathname !== '/' ? url.pathname : '';
+                const cleanHost = url.hostname.replace(/^www\./i, '');
+                const combined = cleanHost + path;
+                return combined.length > 32 ? combined.slice(0, 30) + '…' : combined;
+            } catch (e) {
+                const stripped = trimmed.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+                return stripped.length > 32 ? stripped.slice(0, 30) + '…' : stripped;
+            }
+        }
+
+        function parseLinksString(linksStr) {
+            if (!linksStr) return [];
+            return linksStr
+                .split(/[\n]+/)
+                .map(l => l.trim())
+                .filter(l => l.length > 0);
+        }
+
+        function addLinksFromInput(inputId, targetType) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const rawVal = input.value.trim();
+            if (!rawVal) return;
+
+            const parts = rawVal.split(/[\s,\n]+/).map(s => s.trim()).filter(Boolean);
+            const targetArr = targetType === 'modal' ? modalTaskLinks : newTaskLinks;
+
+            parts.forEach(part => {
+                if (!targetArr.includes(part)) {
+                    targetArr.push(part);
+                }
+            });
+
+            input.value = '';
+            renderLinkChips(targetType);
+        }
+
+        function removeLinkChip(targetType, index) {
+            const targetArr = targetType === 'modal' ? modalTaskLinks : newTaskLinks;
+            targetArr.splice(index, 1);
+            renderLinkChips(targetType);
+        }
+
+        function renderLinkChips(targetType) {
+            const containerId = targetType === 'modal' ? 'modal-links-list' : 'new-task-links-list';
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const targetArr = targetType === 'modal' ? modalTaskLinks : newTaskLinks;
+            container.innerHTML = '';
+
+            targetArr.forEach((link, idx) => {
+                const pill = document.createElement('div');
+                pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand/5 dark:bg-sky-500/15 border border-brand/15 dark:border-sky-400/30 text-xs font-medium text-brand dark:text-sky-300 max-w-full';
+                pill.innerHTML = `
+                    <svg class="w-3.5 h-3.5 shrink-0 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                    </svg>
+                    <a href="${escapeHtml(normalizeUrl(link))}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(link)}" class="hover:underline truncate max-w-[260px]">${escapeHtml(link)}</a>
+                    <button type="button" onclick="removeLinkChip('${targetType}', ${idx})" class="ml-0.5 text-slate-400 hover:text-rose-500 font-bold leading-none px-1" title="Remove link">✕</button>
+                `;
+                container.appendChild(pill);
+            });
+        }
 
         // ==========================================
         // 3. AUTHENTICATION FUNCTIONS
         // ==========================================
-        
-        // Triggered by the "Sign in with Google" button
         async function handleGoogleSignIn() {
             const { error } = await supabaseClient.auth.signInWithOAuth({
                 provider: 'google',
                 options: {
-                    // Redirects back to your app after Google auth
                     redirectTo: window.location.origin + window.location.pathname
                 }
             });
@@ -394,12 +608,16 @@
                 links: t.links || '',
                 notes: t.notes || ''
             }));
+            syncTaskOrderWithTasks();
             renderTasks();
         }
 
         async function addTask() {
             const titleInput = document.getElementById('new-task-title');
             const categorySelect = document.getElementById('new-task-category');
+            const dueDateInput = document.getElementById('new-task-due-date');
+            const emailsInput = document.getElementById('new-task-emails');
+            const notesInput = document.getElementById('new-task-notes');
             const title = titleInput.value.trim();
 
             if (!title) {
@@ -407,53 +625,73 @@
                 return;
             }
 
-            const { error } = await supabaseClient.from('tasks').insert([{
+            // Capture any un-submitted link still sitting in the link input
+            addLinksFromInput('new-task-link-input', 'new');
+
+            const { data, error } = await supabaseClient.from('tasks').insert([{
                 title: title,
                 category: categorySelect.value,
                 is_done: false,
-                due_date: '',
-                emails: '',
-                links: '',
-                notes: '',
+                due_date: dueDateInput ? dueDateInput.value : '',
+                emails: emailsInput ? emailsInput.value.trim() : '',
+                links: newTaskLinks.join('\n'),
+                notes: notesInput ? notesInput.value.trim() : '',
                 user_id: currentUser.id
-            }]);
+            }]).select();
 
             if (error) {
                 alert('Failed to save task: ' + error.message);
                 return;
             }
 
+            if (data && data[0]) {
+                taskOrder = [data[0].id, ...taskOrder.filter(id => String(id) !== String(data[0].id))];
+                saveTaskOrder();
+            }
+
             titleInput.value = '';
+            if (dueDateInput) dueDateInput.value = '';
+            if (emailsInput) emailsInput.value = '';
+            if (notesInput) notesInput.value = '';
+            newTaskLinks = [];
+            renderLinkChips('new');
             fetchTasksFromSupabase();
         }
 
         async function toggleTaskStatus(taskId) {
-            const task = tasks.find(t => t.id === taskId);
+            const task = tasks.find(t => String(t.id) === String(taskId));
             if (!task) return;
 
-            await supabaseClient.from('tasks').update({ is_done: !task.isDone }).eq('id', taskId);
-            
+            const nextDone = !task.isDone;
+            task.isDone = nextDone;
+            renderTasks();
+
             const modalId = document.getElementById('modal-task-id').value;
-            if (modalId && Number(modalId) === taskId) {
-                updateModalStatusDisplay({ ...task, isDone: !task.isDone });
+            if (modalId && String(modalId) === String(taskId)) {
+                updateModalStatusDisplay(task);
             }
+
+            await supabaseClient.from('tasks').update({ is_done: nextDone }).eq('id', task.id);
             fetchTasksFromSupabase();
         }
 
         async function saveModalChanges() {
-            const id = Number(document.getElementById('modal-task-id').value);
-            const task = tasks.find(t => t.id === id);
+            const idVal = document.getElementById('modal-task-id').value;
+            const task = tasks.find(t => String(t.id) === String(idVal));
 
             if (task) {
+                // Capture any pending link typed into modal-link-input without pressing Enter
+                addLinksFromInput('modal-link-input', 'modal');
+
                 const newTitle = document.getElementById('modal-title').value.trim();
                 await supabaseClient.from('tasks').update({
                     title: newTitle || task.title,
                     category: document.getElementById('modal-category').value,
                     due_date: document.getElementById('modal-due-date').value,
                     emails: document.getElementById('modal-emails').value.trim(),
-                    links: document.getElementById('modal-links').value.trim(),
+                    links: modalTaskLinks.join('\n'),
                     notes: document.getElementById('modal-notes').value.trim()
-                }).eq('id', id);
+                }).eq('id', task.id);
             }
             closeModal();
             fetchTasksFromSupabase();
@@ -461,55 +699,154 @@
 
         async function executeConfirmedDelete() {
             if (!pendingDeleteTaskId) return;
-            await supabaseClient.from('tasks').delete().eq('id', pendingDeleteTaskId);
+            const idToDelete = pendingDeleteTaskId;
+            await supabaseClient.from('tasks').delete().eq('id', idToDelete);
             
-            const modalId = Number(document.getElementById('modal-task-id').value);
-            if (modalId === pendingDeleteTaskId) closeModal();
+            taskOrder = taskOrder.filter(id => String(id) !== String(idToDelete));
+            saveTaskOrder();
+
+            const modalId = document.getElementById('modal-task-id').value;
+            if (String(modalId) === String(idToDelete)) closeModal();
             
             closeConfirmDeleteModal();
             fetchTasksFromSupabase();
         }
 
-        async function reorderTaskRelativeTo(draggedId, targetId, insertAfter) {
-            const targetTask = tasks.find(t => t.id === Number(targetId));
-            if (!targetTask) return;
+        function snapshotDisplayedOrderToManual(category) {
+            if (columnSortState[category] === 'manual') return;
+            const colEl = document.getElementById(`col-${category}`);
+            if (colEl) {
+                const visibleIds = Array.from(colEl.querySelectorAll('.task-card-draggable'))
+                    .map(el => {
+                        const found = tasks.find(t => String(t.id) === String(el.dataset.taskId));
+                        return found ? found.id : null;
+                    })
+                    .filter(id => id !== null);
 
-            await supabaseClient.from('tasks').update({ category: targetTask.category, is_done: false }).eq('id', draggedId);
-            fetchTasksFromSupabase();
+                if (visibleIds.length > 1) {
+                    const positions = [];
+                    taskOrder.forEach((id, idx) => {
+                        if (visibleIds.some(v => String(v) === String(id))) {
+                            positions.push(idx);
+                        }
+                    });
+                    positions.forEach((posIdx, i) => {
+                        if (visibleIds[i] !== undefined) {
+                            taskOrder[posIdx] = visibleIds[i];
+                        }
+                    });
+                }
+            }
+            columnSortState[category] = 'manual';
+            const selectEl = document.getElementById(`sort-select-${category}`);
+            if (selectEl) selectEl.value = 'manual';
+        }
+
+        async function reorderTaskRelativeTo(draggedId, targetId, insertAfter) {
+            const draggedTask = tasks.find(t => String(t.id) === String(draggedId));
+            const targetTask = tasks.find(t => String(t.id) === String(targetId));
+            if (!draggedTask || !targetTask || String(draggedTask.id) === String(targetTask.id)) return;
+
+            const targetCategory = targetTask.category;
+            snapshotDisplayedOrderToManual(targetCategory);
+
+            taskOrder = taskOrder.filter(id => String(id) !== String(draggedTask.id));
+            const targetIdx = taskOrder.findIndex(id => String(id) === String(targetTask.id));
+            if (targetIdx === -1) {
+                taskOrder.push(draggedTask.id);
+            } else {
+                taskOrder.splice(insertAfter ? targetIdx + 1 : targetIdx, 0, draggedTask.id);
+            }
+            saveTaskOrder();
+
+            const categoryChanged = draggedTask.category !== targetCategory || draggedTask.isDone !== false;
+            draggedTask.category = targetCategory;
+            draggedTask.isDone = false;
+            renderTasks();
+
+            if (categoryChanged) {
+                await supabaseClient.from('tasks').update({ category: targetCategory, is_done: false }).eq('id', draggedTask.id);
+                fetchTasksFromSupabase();
+            }
         }
 
         async function moveTaskToCategoryEnd(taskId, targetCategory) {
-            await supabaseClient.from('tasks').update({ category: targetCategory, is_done: false }).eq('id', taskId);
-            fetchTasksFromSupabase();
+            const draggedTask = tasks.find(t => String(t.id) === String(taskId));
+            if (!draggedTask) return;
+
+            snapshotDisplayedOrderToManual(targetCategory);
+
+            taskOrder = taskOrder.filter(id => String(id) !== String(draggedTask.id));
+            taskOrder.push(draggedTask.id);
+            saveTaskOrder();
+
+            const changed = draggedTask.category !== targetCategory || draggedTask.isDone !== false;
+            draggedTask.category = targetCategory;
+            draggedTask.isDone = false;
+            renderTasks();
+
+            if (changed) {
+                await supabaseClient.from('tasks').update({ category: targetCategory, is_done: false }).eq('id', draggedTask.id);
+                fetchTasksFromSupabase();
+            }
         }
 
         async function markTaskDoneFromDrop(taskId) {
-            await supabaseClient.from('tasks').update({ is_done: true }).eq('id', taskId);
+            const draggedTask = tasks.find(t => String(t.id) === String(taskId));
+            if (!draggedTask) return;
+
+            draggedTask.isDone = true;
+            renderTasks();
+
+            await supabaseClient.from('tasks').update({ is_done: true }).eq('id', draggedTask.id);
             fetchTasksFromSupabase();
         }
 
         // ==========================================
         // 5. UI RENDERING, SORTING, & LOGIC
         // ==========================================
-        function toggleSort(category) {
-            columnSortState[category] = !columnSortState[category];
-            const btn = document.getElementById(`sort-btn-${category}`);
-            if (columnSortState[category]) {
-                btn.classList.add('text-accent', 'bg-accent/10', 'border-accent/30');
-                btn.classList.remove('text-slate-400', 'border-transparent');
-            } else {
-                btn.classList.remove('text-accent', 'bg-accent/10', 'border-accent/30');
-                btn.classList.add('text-slate-400', 'border-transparent');
-            }
+        function changeColumnSort(category, sortValue) {
+            columnSortState[category] = sortValue;
             renderTasks();
+        }
+
+        function sortTasksForCategory(list, sortMode) {
+            const orderMap = new Map();
+            taskOrder.forEach((id, index) => orderMap.set(String(id), index));
+
+            return list.slice().sort((a, b) => {
+                if (sortMode === 'az') {
+                    return a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' });
+                }
+                if (sortMode === 'za') {
+                    return b.title.localeCompare(a.title, undefined, { numeric: true, sensitivity: 'base' });
+                }
+                if (sortMode === 'due') {
+                    if (!a.dueDate && !b.dueDate) {
+                        return a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' });
+                    }
+                    if (!a.dueDate) return 1;
+                    if (!b.dueDate) return -1;
+                    const dateCmp = a.dueDate.localeCompare(b.dueDate);
+                    if (dateCmp !== 0) return dateCmp;
+                    return a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' });
+                }
+                // Default: 'manual'
+                const idxA = orderMap.has(String(a.id)) ? orderMap.get(String(a.id)) : Number.MAX_SAFE_INTEGER;
+                const idxB = orderMap.has(String(b.id)) ? orderMap.get(String(b.id)) : Number.MAX_SAFE_INTEGER;
+                if (idxA !== idxB) return idxA - idxB;
+                return Number(b.id) - Number(a.id);
+            });
         }
 
         function switchPage(page) {
             currentPage = page;
             document.getElementById('page-board').classList.toggle('hidden', page !== 'board');
             document.getElementById('page-done').classList.toggle('hidden', page !== 'done');
-            document.getElementById('tab-btn-board').className = page === 'board' ? 'px-4 py-1.5 text-xs font-bold rounded-md transition shadow-sm bg-white text-brand' : 'px-4 py-1.5 text-xs font-bold rounded-md transition text-slate-500 hover:text-brand';
-            document.getElementById('tab-btn-done').className = page === 'done' ? 'px-4 py-1.5 text-xs font-bold rounded-md transition shadow-sm bg-white text-brand' : 'px-4 py-1.5 text-xs font-bold rounded-md transition text-slate-500 hover:text-brand';
+            const activeClass = 'px-4 py-1.5 text-xs font-bold rounded-md transition shadow-sm bg-white dark:bg-slate-700 text-brand dark:text-white';
+            const inactiveClass = 'px-4 py-1.5 text-xs font-bold rounded-md transition text-slate-500 dark:text-slate-400 hover:text-brand dark:hover:text-white';
+            document.getElementById('tab-btn-board').className = page === 'board' ? activeClass : inactiveClass;
+            document.getElementById('tab-btn-done').className = page === 'done' ? activeClass : inactiveClass;
             renderTasks();
         }
 
@@ -523,7 +860,6 @@
 
             const categories = ["Top Priorities", "To Do", "On Hold"];
             
-            // Clear existing elements
             categories.forEach(cat => {
                 const colEl = document.getElementById(`col-${cat}`);
                 if (colEl) colEl.innerHTML = '';
@@ -531,25 +867,39 @@
             const doneListEl = document.getElementById('done-list');
             if (doneListEl) doneListEl.innerHTML = '';
 
-            let counts = { "Top Priorities": 0, "To Do": 0, "On Hold": 0, "Active": 0, "Done": 0 };
-            
-            // Temporary storage for sorting
+            let counts = { "Top Priorities": 0, "To Do": 0, "On Hold": 0, "Done": 0 };
             let colTasks = { "Top Priorities": [], "To Do": [], "On Hold": [] };
 
             tasks.forEach(task => {
-                if (task.isDone) counts["Done"]++; else counts["Active"]++;
+                if (task.isDone) counts["Done"]++;
 
                 const dateFormatted = task.dueDate ? formatDateForSearch(task.dueDate) : '';
-                const matchesGlobalSearch = globalSearch === '' || task.title.toLowerCase().includes(globalSearch) || (task.emails && task.emails.toLowerCase().includes(globalSearch)) || (task.notes && task.notes.toLowerCase().includes(globalSearch)) || task.category.toLowerCase().includes(globalSearch) || dateFormatted.includes(globalSearch);
-                const matchesDoneSearch = doneSearch === '' || task.title.toLowerCase().includes(doneSearch) || (task.emails && task.emails.toLowerCase().includes(doneSearch)) || (task.notes && task.notes.toLowerCase().includes(doneSearch)) || task.category.toLowerCase().includes(doneSearch) || dateFormatted.includes(doneSearch);
+                const matchesGlobalSearch = globalSearch === '' ||
+                    task.title.toLowerCase().includes(globalSearch) ||
+                    (task.emails && task.emails.toLowerCase().includes(globalSearch)) ||
+                    (task.links && task.links.toLowerCase().includes(globalSearch)) ||
+                    (task.notes && task.notes.toLowerCase().includes(globalSearch)) ||
+                    task.category.toLowerCase().includes(globalSearch) ||
+                    dateFormatted.includes(globalSearch);
+
+                const matchesDoneSearch = doneSearch === '' ||
+                    task.title.toLowerCase().includes(doneSearch) ||
+                    (task.emails && task.emails.toLowerCase().includes(doneSearch)) ||
+                    (task.links && task.links.toLowerCase().includes(doneSearch)) ||
+                    (task.notes && task.notes.toLowerCase().includes(doneSearch)) ||
+                    task.category.toLowerCase().includes(doneSearch) ||
+                    dateFormatted.includes(doneSearch);
 
                 if (!task.isDone && matchesGlobalSearch) {
-                    if(colTasks[task.category]) colTasks[task.category].push(task);
+                    if (colTasks[task.category]) colTasks[task.category].push(task);
                 }
 
                 if (task.isDone) {
-                    if (currentPage === 'done' && matchesDoneSearch) doneListEl.appendChild(createDoneTaskCard(task));
-                    else if (currentPage === 'board' && includeDoneInGlobalSearch && matchesGlobalSearch) doneListEl.appendChild(createDoneTaskCard(task));
+                    if (currentPage === 'done' && matchesDoneSearch) {
+                        doneListEl.appendChild(createDoneTaskCard(task));
+                    } else if (currentPage === 'board' && includeDoneInGlobalSearch && matchesGlobalSearch) {
+                        if (colTasks[task.category]) colTasks[task.category].push(task);
+                    }
                 }
             });
 
@@ -557,22 +907,10 @@
             categories.forEach(cat => {
                 const col = document.getElementById(`col-${cat}`);
                 if (col) {
-                    // Sorting Logic
-                    if (columnSortState[cat]) {
-                        colTasks[cat].sort((a, b) => {
-                            if (!a.dueDate && !b.dueDate) return b.id - a.id; // Both null, sort by ID descending
-                            if (!a.dueDate) return 1; // null due dates go to bottom
-                            if (!b.dueDate) return -1;
-                            return new Date(a.dueDate) - new Date(b.dueDate); // Chronological
-                        });
-                    } else {
-                        // Default sorting (by id descending / newest first)
-                        colTasks[cat].sort((a, b) => b.id - a.id);
-                    }
-
-                    colTasks[cat].forEach(task => {
-                        counts[cat]++;
-                        col.appendChild(createActiveTaskCard(task));
+                    const sorted = sortTasksForCategory(colTasks[cat], columnSortState[cat] || 'manual');
+                    sorted.forEach(task => {
+                        if (!task.isDone) counts[cat]++;
+                        col.appendChild(task.isDone ? createDoneTaskCard(task) : createActiveTaskCard(task));
                     });
                 }
             });
@@ -581,14 +919,14 @@
             setInnerText('count-top', counts["Top Priorities"]);
             setInnerText('count-todo', counts["To Do"]);
             setInnerText('count-hold', counts["On Hold"]);
-            setInnerText('active-total-counter', `${counts["Active"]} Active`);
-            setInnerText('done-total-counter', `${counts["Done"]} Done`);
             setInnerText('page-count-done-badge', `${counts["Done"]} Total`);
 
             // Empty States
             categories.forEach(cat => {
                 const col = document.getElementById(`col-${cat}`);
-                if (col && col.children.length === 0) col.innerHTML = `<div class="h-28 flex flex-col items-center justify-center text-xs text-slate-300 font-medium border border-dashed border-slate-200 rounded-lg">No active tasks</div>`;
+                if (col && col.children.length === 0) {
+                    col.innerHTML = `<div class="h-28 flex flex-col items-center justify-center text-xs text-slate-400 dark:text-slate-600 font-medium border border-dashed border-slate-200 dark:border-slate-800 rounded-lg pointer-events-none">No active tasks</div>`;
+                }
             });
 
             const doneEmptyState = document.getElementById('done-empty-state');
@@ -598,67 +936,112 @@
             }
         }
 
+        function renderCardLinksHtml(linksStr) {
+            const links = parseLinksString(linksStr);
+            if (links.length === 0) return '';
+            return links.map(link => `
+                <a href="${escapeHtml(normalizeUrl(link))}" target="_blank" rel="noopener noreferrer" draggable="false" onclick="event.stopPropagation()" title="${escapeHtml(link)}" class="action-stop-propagation inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-brand/5 dark:bg-sky-500/15 text-brand dark:text-sky-300 hover:bg-brand/15 dark:hover:bg-sky-500/25 border border-brand/15 dark:border-sky-400/30 font-bold max-w-full transition">
+                    <svg class="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                    </svg>
+                    <span class="truncate max-w-[165px]">${escapeHtml(formatLinkLabel(link))}</span>
+                </a>
+            `).join('');
+        }
+
         function createActiveTaskCard(task) {
             const card = document.createElement('div');
-            card.className = 'bg-white rounded-lg p-3.5 border border-slate-200 shadow-sm hover:shadow-md hover:border-accent/60 transition group task-card-draggable';
+            card.className = 'bg-white dark:bg-slate-800/90 rounded-lg p-3.5 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-accent/60 dark:hover:border-accent/60 transition group task-card-draggable';
             card.setAttribute('draggable', 'true');
             card.dataset.taskId = task.id;
 
-            card.addEventListener('dragstart', (e) => { draggedTaskId = task.id; isDraggingTask = true; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(task.id)); setTimeout(() => card.classList.add('is-dragging'), 0); });
-            card.addEventListener('dragend', () => { draggedTaskId = null; card.classList.remove('is-dragging'); clearDropHighlights(); setTimeout(() => isDraggingTask = false, 50); });
-            card.addEventListener('dragover', (e) => { if (!draggedTaskId || draggedTaskId === task.id) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'move'; const rect = card.getBoundingClientRect(); if (e.clientY < rect.top + rect.height / 2) { card.classList.add('drop-indicator-top'); card.classList.remove('drop-indicator-bottom'); } else { card.classList.add('drop-indicator-bottom'); card.classList.remove('drop-indicator-top'); } });
-            card.addEventListener('dragleave', (e) => { if (!card.contains(e.relatedTarget)) card.classList.remove('drop-indicator-top', 'drop-indicator-bottom'); });
-            card.addEventListener('drop', (e) => { if (!draggedTaskId || draggedTaskId === task.id) return; e.preventDefault(); e.stopPropagation(); const rect = card.getBoundingClientRect(); clearDropHighlights(); reorderTaskRelativeTo(draggedTaskId, task.id, e.clientY >= (rect.top + rect.height / 2)); });
-            card.onclick = (e) => { if (!isDraggingTask && !e.target.closest('.action-stop-propagation')) openModal(task.id); };
+            card.addEventListener('dragstart', (e) => {
+                draggedTaskId = task.id;
+                isDraggingTask = true;
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', String(task.id));
+                setTimeout(() => card.classList.add('is-dragging'), 0);
+            });
+            card.addEventListener('dragend', () => {
+                draggedTaskId = null;
+                card.classList.remove('is-dragging');
+                clearDropHighlights();
+                setTimeout(() => isDraggingTask = false, 50);
+            });
+            card.onclick = (e) => {
+                if (!isDraggingTask && !e.target.closest('.action-stop-propagation')) {
+                    openModal(task.id);
+                }
+            };
 
             const emailCount = task.emails ? task.emails.split(',').filter(e => e.trim().length > 0).length : 0;
-            const linkCount = task.links ? task.links.split('\n').filter(l => l.trim().length > 0).length : 0;
+            const linksHtml = renderCardLinksHtml(task.links);
+            const hasMeta = Boolean(task.dueDate || emailCount > 0 || linksHtml || task.notes);
 
             card.innerHTML = `
-                <div class="flex items-start justify-between gap-2 mb-2">
-                    <div class="flex items-start gap-2 flex-1">
-                        <span class="mt-1 text-slate-300 group-hover:text-accent transition cursor-grab" title="Drag to reorder"><span class="text-xs tracking-tighter">⋮⋮</span></span>
-                        <div class="font-bold text-sm text-brand leading-snug group-hover:text-brand-light transition">${escapeHtml(task.title)}</div>
+                <div class="flex items-start justify-between gap-2 ${hasMeta ? 'mb-2' : ''}">
+                    <div class="flex items-start gap-2 flex-1 min-w-0">
+                        <span class="mt-1 text-slate-300 dark:text-slate-600 group-hover:text-accent transition shrink-0" title="Drag to reorder"><span class="text-xs tracking-tighter">⋮⋮</span></span>
+                        <div class="font-bold text-sm text-brand dark:text-slate-100 leading-snug group-hover:text-brand-light dark:group-hover:text-accent transition break-words">${escapeHtml(task.title)}</div>
                     </div>
-                    <button type="button" onclick="toggleTaskStatus(${task.id})" class="action-stop-propagation shrink-0 p-1 rounded-md text-slate-300 hover:text-white hover:bg-brand border border-slate-200 hover:border-brand transition"><span class="text-xs font-bold px-0.5">✓</span></button>
+                    <button type="button" onclick="toggleTaskStatus(${JSON.stringify(task.id).replace(/"/g, '&quot;')})" class="action-stop-propagation shrink-0 p-1 rounded-md text-slate-400 dark:text-slate-500 hover:text-white hover:bg-brand dark:hover:bg-emerald-600 border border-slate-200 dark:border-slate-700 hover:border-brand dark:hover:border-emerald-500 transition" title="Mark as Done"><span class="text-xs font-bold px-0.5">✓</span></button>
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500 pt-1 border-t border-slate-50">
-                    ${task.dueDate ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-brand/5 text-brand font-bold border border-brand/10">Due: ${formatDateDisplay(task.dueDate)}</span>` : ''}
-                    ${emailCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-500">${emailCount} contact(s)</span>` : ''}
-                    ${linkCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-500">${linkCount} link(s)</span>` : ''}
-                    ${task.notes ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-500">Notes</span>` : ''}
-                </div>
+                ${hasMeta ? `
+                <div class="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400 pt-1.5 border-t border-slate-100 dark:border-slate-700/70">
+                    ${task.dueDate ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-brand/5 dark:bg-accent/15 text-brand dark:text-accent font-bold border border-brand/10 dark:border-accent/30">Due: ${formatDateDisplay(task.dueDate)}</span>` : ''}
+                    ${emailCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700/80 font-bold text-slate-500 dark:text-slate-300">${emailCount} contact(s)</span>` : ''}
+                    ${linksHtml}
+                    ${task.notes ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700/80 font-bold text-slate-500 dark:text-slate-300">Notes</span>` : ''}
+                </div>` : ''}
             `;
             return card;
         }
 
         function createDoneTaskCard(task) {
             const card = document.createElement('div');
-            card.className = 'bg-slate-50 rounded-lg p-3.5 border border-slate-200 hover:border-brand/40 transition flex flex-col justify-between group task-card-draggable';
+            card.className = 'bg-slate-50 dark:bg-slate-800/50 rounded-lg p-3.5 border border-slate-200 dark:border-slate-700/80 hover:border-brand/40 dark:hover:border-accent/50 transition flex flex-col justify-between group task-card-draggable';
             card.setAttribute('draggable', 'true');
             card.dataset.taskId = task.id;
 
-            card.addEventListener('dragstart', (e) => { draggedTaskId = task.id; isDraggingTask = true; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(task.id)); setTimeout(() => card.classList.add('is-dragging'), 0); });
-            card.addEventListener('dragend', () => { draggedTaskId = null; card.classList.remove('is-dragging'); clearDropHighlights(); setTimeout(() => isDraggingTask = false, 50); });
-            card.onclick = (e) => { if (!isDraggingTask && !e.target.closest('.action-stop-propagation')) openModal(task.id); };
+            card.addEventListener('dragstart', (e) => {
+                draggedTaskId = task.id;
+                isDraggingTask = true;
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', String(task.id));
+                setTimeout(() => card.classList.add('is-dragging'), 0);
+            });
+            card.addEventListener('dragend', () => {
+                draggedTaskId = null;
+                card.classList.remove('is-dragging');
+                clearDropHighlights();
+                setTimeout(() => isDraggingTask = false, 50);
+            });
+            card.onclick = (e) => {
+                if (!isDraggingTask && !e.target.closest('.action-stop-propagation')) {
+                    openModal(task.id);
+                }
+            };
+
+            const linksHtml = renderCardLinksHtml(task.links);
 
             card.innerHTML = `
                 <div>
                     <div class="flex items-start justify-between gap-2 mb-1.5">
-                        <div class="flex items-start gap-2">
-                            <span class="mt-1 text-slate-300 group-hover:text-slate-400 transition cursor-grab"><span class="text-xs tracking-tighter">⋮⋮</span></span>
-                            <span class="line-through text-slate-500 font-bold text-sm group-hover:text-brand transition leading-snug">${escapeHtml(task.title)}</span>
+                        <div class="flex items-start gap-2 min-w-0">
+                            <span class="mt-1 text-slate-300 dark:text-slate-600 group-hover:text-slate-400 transition shrink-0"><span class="text-xs tracking-tighter">⋮⋮</span></span>
+                            <span class="line-through text-slate-500 dark:text-slate-400 font-bold text-sm group-hover:text-brand dark:group-hover:text-slate-200 transition leading-snug break-words">${escapeHtml(task.title)}</span>
                         </div>
-                        <span class="text-[9px] uppercase tracking-wider font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">Done</span>
+                        <span class="text-[9px] uppercase tracking-wider font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 shrink-0">Done</span>
                     </div>
-                    <div class="text-[11px] text-slate-400 mb-2 pl-5 space-y-0.5">
-                        <div>Original Category: <span class="text-slate-600 font-bold">${escapeHtml(task.category)}</span></div>
-                        ${task.dueDate ? `<div class="text-brand/70 font-bold">Was Due: ${formatDateDisplay(task.dueDate)}</div>` : ''}
+                    <div class="text-[11px] text-slate-400 dark:text-slate-500 mb-2 pl-5 space-y-1">
+                        <div>Original Category: <span class="text-slate-600 dark:text-slate-300 font-bold">${escapeHtml(task.category)}</span></div>
+                        ${task.dueDate ? `<div class="text-brand/70 dark:text-accent/80 font-bold">Was Due: ${formatDateDisplay(task.dueDate)}</div>` : ''}
+                        ${linksHtml ? `<div class="flex flex-wrap gap-1 pt-0.5 text-[10px]">${linksHtml}</div>` : ''}
                     </div>
                 </div>
-                <div class="flex items-center justify-between pt-2 border-t border-slate-200/80 mt-1 pl-5">
-                    <button type="button" onclick="toggleTaskStatus(${task.id})" class="action-stop-propagation text-xs text-brand hover:text-accent font-bold uppercase tracking-wide transition">Restore</button>
-                    <button type="button" onclick="deleteTaskById(${task.id})" class="action-stop-propagation text-xs text-rose-500 hover:text-rose-700 font-bold uppercase tracking-wide transition">Delete</button>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-200/80 dark:border-slate-700/70 mt-1 pl-5">
+                    <button type="button" onclick="toggleTaskStatus(${JSON.stringify(task.id).replace(/"/g, '&quot;')})" class="action-stop-propagation text-xs text-brand dark:text-accent hover:text-accent dark:hover:text-white font-bold uppercase tracking-wide transition">Restore</button>
+                    <button type="button" onclick="deleteTaskById(${JSON.stringify(task.id).replace(/"/g, '&quot;')})" class="action-stop-propagation text-xs text-rose-500 hover:text-rose-700 dark:hover:text-rose-400 font-bold uppercase tracking-wide transition">Delete</button>
                 </div>
             `;
             return card;
@@ -676,15 +1059,20 @@
         }
 
         function openModal(taskId) {
-            const task = tasks.find(t => t.id === taskId);
+            const task = tasks.find(t => String(t.id) === String(taskId));
             if (!task) return;
             document.getElementById('modal-task-id').value = task.id;
             document.getElementById('modal-title').value = task.title;
             document.getElementById('modal-category').value = task.category;
             document.getElementById('modal-due-date').value = task.dueDate || '';
             document.getElementById('modal-emails').value = task.emails || '';
-            document.getElementById('modal-links').value = task.links || '';
             document.getElementById('modal-notes').value = task.notes || '';
+
+            modalTaskLinks = parseLinksString(task.links);
+            const linkInput = document.getElementById('modal-link-input');
+            if (linkInput) linkInput.value = '';
+            renderLinkChips('modal');
+
             updateModalStatusDisplay(task);
             const modal = document.getElementById('task-modal');
             modal.classList.remove('opacity-0', 'pointer-events-none');
@@ -697,12 +1085,12 @@
             const statusBadge = document.getElementById('modal-status-badge');
             const toggleBtn = document.getElementById('modal-toggle-done-btn');
             if (task.isDone) {
-                statusBadge.className = 'text-[10px] px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 font-bold uppercase tracking-widest';
+                statusBadge.className = 'text-[10px] px-2.5 py-1 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-bold uppercase tracking-widest';
                 statusBadge.innerText = 'Marked as Done';
-                toggleBtn.className = 'w-full px-4 py-2.5 rounded-lg border border-brand/20 text-brand bg-brand/5 hover:bg-brand/10 text-sm font-bold transition text-center uppercase tracking-wide shadow-sm';
+                toggleBtn.className = 'w-full px-4 py-2.5 rounded-lg border border-brand/20 dark:border-accent/30 text-brand dark:text-accent bg-brand/5 dark:bg-accent/10 hover:bg-brand/10 dark:hover:bg-accent/20 text-sm font-bold transition text-center uppercase tracking-wide shadow-sm';
                 toggleBtn.innerText = 'Restore to Active';
             } else {
-                statusBadge.className = 'text-[10px] px-2.5 py-1 rounded bg-brand/10 text-brand font-bold uppercase tracking-widest';
+                statusBadge.className = 'text-[10px] px-2.5 py-1 rounded bg-brand/10 dark:bg-slate-800 text-brand dark:text-slate-200 font-bold uppercase tracking-widest';
                 statusBadge.innerText = 'Active Task';
                 toggleBtn.className = 'w-full px-4 py-2.5 rounded-lg border border-transparent text-white bg-emerald-500 hover:bg-emerald-600 text-sm font-bold transition text-center uppercase tracking-wide shadow-sm';
                 toggleBtn.innerText = 'Mark as Done';
@@ -710,7 +1098,7 @@
         }
 
         function toggleDoneFromModal() {
-            const id = Number(document.getElementById('modal-task-id').value);
+            const id = document.getElementById('modal-task-id').value;
             toggleTaskStatus(id);
         }
 
@@ -721,9 +1109,9 @@
         }
 
         function requestDelete(taskId) {
-            const task = tasks.find(t => t.id === taskId);
+            const task = tasks.find(t => String(t.id) === String(taskId));
             if (!task) return;
-            pendingDeleteTaskId = taskId;
+            pendingDeleteTaskId = task.id;
             setInnerText('confirm-delete-task-title', `"${task.title}"`);
             const confirmModal = document.getElementById('confirm-delete-modal');
             confirmModal.classList.remove('opacity-0', 'pointer-events-none');
@@ -737,12 +1125,34 @@
             confirmModal.classList.remove('opacity-100', 'pointer-events-auto');
         }
 
-        function deleteTaskFromModal() { requestDelete(Number(document.getElementById('modal-task-id').value)); }
+        function deleteTaskFromModal() { requestDelete(document.getElementById('modal-task-id').value); }
         function deleteTaskById(taskId) { requestDelete(taskId); }
+
+        function clearDropIndicators() {
+            document.querySelectorAll('.drop-indicator-top, .drop-indicator-bottom').forEach(el => {
+                el.classList.remove('drop-indicator-top', 'drop-indicator-bottom');
+            });
+        }
 
         function clearDropHighlights() {
             document.querySelectorAll('.category-drop-zone').forEach(zone => zone.classList.remove('drop-column-active'));
-            document.querySelectorAll('.drop-indicator-top, .drop-indicator-bottom').forEach(el => el.classList.remove('drop-indicator-top', 'drop-indicator-bottom'));
+            clearDropIndicators();
+        }
+
+        function getDropTargetInColumn(columnBox, clientY, activeDragId) {
+            const cards = Array.from(columnBox.querySelectorAll('.task-card-draggable'))
+                .filter(c => String(c.dataset.taskId) !== String(activeDragId));
+
+            if (cards.length === 0) return null;
+
+            for (const card of cards) {
+                const rect = card.getBoundingClientRect();
+                const midpoint = rect.top + rect.height / 2;
+                if (clientY < midpoint) {
+                    return { card, insertAfter: false };
+                }
+            }
+            return { card: cards[cards.length - 1], insertAfter: true };
         }
 
         function initDragAndDrop() {
@@ -750,12 +1160,45 @@
             categories.forEach(category => {
                 const columnBox = document.getElementById(`column-box-${category}`);
                 if (!columnBox) return;
-                columnBox.addEventListener('dragover', (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; columnBox.classList.add('drop-column-active'); });
-                columnBox.addEventListener('dragleave', (e) => { if (!columnBox.contains(e.relatedTarget)) columnBox.classList.remove('drop-column-active'); });
+
+                columnBox.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    columnBox.classList.add('drop-column-active');
+
+                    clearDropIndicators();
+                    if (!draggedTaskId) return;
+
+                    const target = getDropTargetInColumn(columnBox, e.clientY, draggedTaskId);
+                    if (target && target.card) {
+                        target.card.classList.add(target.insertAfter ? 'drop-indicator-bottom' : 'drop-indicator-top');
+                    }
+                });
+
+                columnBox.addEventListener('dragleave', (e) => {
+                    if (!columnBox.contains(e.relatedTarget)) {
+                        columnBox.classList.remove('drop-column-active');
+                        clearDropIndicators();
+                    }
+                });
+
                 columnBox.addEventListener('drop', (e) => {
-                    e.preventDefault(); columnBox.classList.remove('drop-column-active'); clearDropHighlights();
-                    const taskId = draggedTaskId || Number(e.dataTransfer.getData('text/plain'));
-                    if (taskId) moveTaskToCategoryEnd(taskId, category);
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const rawId = draggedTaskId !== null ? draggedTaskId : e.dataTransfer.getData('text/plain');
+                    if (!rawId && rawId !== 0) {
+                        clearDropHighlights();
+                        return;
+                    }
+
+                    const target = getDropTargetInColumn(columnBox, e.clientY, rawId);
+                    clearDropHighlights();
+
+                    if (target && target.card) {
+                        reorderTaskRelativeTo(rawId, target.card.dataset.taskId, target.insertAfter);
+                    } else {
+                        moveTaskToCategoryEnd(rawId, category);
+                    }
                 });
             });
 
@@ -764,14 +1207,15 @@
                 doneTabBtn.addEventListener('dragover', (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; });
                 doneTabBtn.addEventListener('drop', (e) => {
                     e.preventDefault();
-                    const taskId = draggedTaskId || Number(e.dataTransfer.getData('text/plain'));
+                    const taskId = draggedTaskId !== null ? draggedTaskId : e.dataTransfer.getData('text/plain');
+                    clearDropHighlights();
                     if (taskId) markTaskDoneFromDrop(taskId);
                 });
             }
         }
 
         function setInnerText(id, text) { const el = document.getElementById(id); if (el) el.innerText = text; }
-        function escapeHtml(text) { return !text ? '' : text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
+        function escapeHtml(text) { return !text ? '' : String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
         function formatDateDisplay(dateStr) {
             if (!dateStr) return '';
             const parts = dateStr.split('-');
@@ -780,7 +1224,30 @@
         }
         function formatDateForSearch(dateStr) { return formatDateDisplay(dateStr).toLowerCase(); }
 
-        document.getElementById('new-task-title').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addTask(); } });
+        // Keyboard handlers
+        document.getElementById('new-task-title').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addTask();
+            }
+        });
+
+        document.getElementById('new-task-link-input').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                e.stopPropagation();
+                addLinksFromInput('new-task-link-input', 'new');
+            }
+        });
+
+        document.getElementById('modal-link-input').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                e.stopPropagation();
+                addLinksFromInput('modal-link-input', 'modal');
+            }
+        });
+
         document.getElementById('task-modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
         document.getElementById('confirm-delete-modal').addEventListener('click', function(e) { if (e.target === this) closeConfirmDeleteModal(); });
         document.addEventListener('keydown', function(e) {
@@ -797,7 +1264,6 @@
         window.addEventListener('DOMContentLoaded', async () => {
             initDragAndDrop();
 
-            // Prevent UI flashing by checking session before revealing the app shell or login screen
             const { data: { session } } = await supabaseClient.auth.getSession();
             const appShell = document.getElementById('app-shell');
             const authScreen = document.getElementById('auth-screen');
@@ -812,11 +1278,9 @@
                 authScreen.classList.remove('hidden');
             }
 
-            // Hide the global loading spinner once initial check is done
             globalLoader.classList.add('opacity-0', 'pointer-events-none');
             setTimeout(() => globalLoader.classList.add('hidden'), 300);
 
-            // Listen for login / logout state changes (triggered by user actions)
             supabaseClient.auth.onAuthStateChange((event, session) => {
                 if (session && session.user) {
                     currentUser = session.user;
@@ -833,13 +1297,12 @@
                 }
             });
 
-            // Enable real-time sync
             supabaseClient
                 .channel('tasks-channel')
                 .on(
                     'postgres_changes', 
                     { event: '*', schema: 'public', table: 'tasks' }, 
-                    (payload) => {
+                    () => {
                         if (currentUser) fetchTasksFromSupabase();
                     }
                 )
